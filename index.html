@@ -3,6 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060a17" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="For Nur 💌 — Happy New Year 2027" />
+  <meta property="og:description" content="A little New Year surprise waiting for you ✨" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%92%96%3C/text%3E%3C/svg%3E"
+  />
   <title>Happy New Year 2027, Nur</title>
 
   <!-- Google Fonts: Graceful Script + Clean Body -->
@@ -621,6 +630,105 @@
       }
     }
 
+    /* Music Toggle Pill */
+    .music-toggle {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top));
+      left: 18px;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 208, 138, 0.35);
+      background: rgba(12, 20, 44, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--gold);
+      font-family: var(--font-body);
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, border-color 0.2s ease, opacity 0.4s ease;
+    }
+
+    .music-toggle.is-visible {
+      display: inline-flex;
+    }
+
+    .music-toggle:active {
+      transform: scale(0.95);
+    }
+
+    /* Send a Hug Back Button */
+    .hug-btn {
+      margin-top: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 143, 177, 0.42);
+      background: rgba(244, 143, 177, 0.14);
+      color: #ffdce8;
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .hug-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(244, 143, 177, 0.24);
+      border-color: rgba(244, 208, 138, 0.55);
+    }
+
+    .hug-btn:active {
+      transform: scale(0.96);
+    }
+
+    .hug-btn.is-sent {
+      background: linear-gradient(135deg, rgba(244, 143, 177, 0.25), rgba(244, 208, 138, 0.22));
+      border-color: rgba(244, 208, 138, 0.55);
+      color: var(--gold);
+    }
+
+    /* Falling Rose Petals */
+    .rose-petal {
+      position: absolute;
+      top: -30px;
+      width: 12px;
+      height: 16px;
+      border-radius: 65% 35% 70% 30% / 60% 40% 60% 40%;
+      pointer-events: none;
+      opacity: 0;
+      animation: fallPetal linear forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes fallPetal {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.85;
+      }
+      80% {
+        opacity: 0.75;
+      }
+      100% {
+        transform: translateY(106dvh) translateX(var(--drift, 40px)) rotate(var(--rot, 240deg));
+        opacity: 0;
+      }
+    }
+
     /* Wider screens (tablets & desktops) */
     @media (min-width: 520px) {
       .main-card {
@@ -663,8 +771,14 @@
   <!-- Fireworks Canvas -->
   <canvas id="fireworks-canvas" class="bg-canvas" aria-hidden="true"></canvas>
 
-  <!-- Floating Hearts Container -->
+  <!-- Floating Hearts & Petals Container -->
   <div id="hearts-layer" aria-hidden="true"></div>
+
+  <!-- Soft Music-Box Toggle -->
+  <button id="music-toggle" class="music-toggle" type="button" aria-label="Toggle romantic music">
+    <span id="music-icon" aria-hidden="true">🎵</span>
+    <span id="music-label">Music On</span>
+  </button>
 
   <!-- Physical 3D Folded Greeting Card -->
   <div class="card-stage">
@@ -709,6 +823,10 @@
         </section>
 
         <footer id="card-ending" class="card-ending"></footer>
+
+        <button id="hug-btn" class="hug-btn" type="button">
+          <span id="hug-btn-label">Send a Hug Back 🫂</span>
+        </button>
       </main>
     </div>
   </div>
@@ -732,30 +850,32 @@
         "নতুন বছরের প্রতিটা দিন অনেক অনেক ভালো কাটুক গো তোমার, সোনা। আরও অনেক ভালো থাকো, খুশি থাকো, আনন্দে থাকো, আরও মজা করো। নতুন বছরে যেন তোমার সব ইচ্ছা পূরণ হয়—আল্লাহ তোমাকে সেইসব দিক যা তুমি চাও তাঁর কাছে।\n\nআমিও যতটা পারি তোমাকে ভালো রাখার চেষ্টা করব গো। পুরোনো বছরে অনেক ভুল করেছি জানি গো, তার জন্য মন থেকে ক্ষমা চাইছি। কিন্তু নতুন বছরে সব খারাপ ভুলে গিয়ে, চলো নতুন করে সব শুরু করি। আগের বছর যতই কঠিন হোক, সবচেয়ে সুন্দর ব্যাপার হলো—আমি তোমার কাছে থাকতে পেরেছি।\n\nএই নতুন বছরে তোমার হাত ধরে আরও অনেক নতুন সুন্দর স্মৃতি তৈরি করব, আর যতভাবে পারা যায় তার চেয়েও বেশি ভালোবাসবো তোমায়। হাজারটা বছর বদলালেও, আমার প্রতিটা বছরের সবচেয়ে সুন্দর ধ্রুবতারা তুমিই—\n\nYou are my only constant every year.\nI Love You So So Much, Mona 🩷💚🫂😙🫠",
       surpriseButtonText: "Click for a surprise",
       surpriseOpenedText: "Send more hearts ♥",
-      promisesTitle: "My 4 Promises for 2027",
+      promisesTitle: "তোমার জন্য আমার ৪টি প্রতিশ্রুতি (2027)",
       promises: [
         {
           icon: "✨",
-          title: "Always Listen",
-          text: "To be your safest place, on both your brightest days and quietest nights."
+          title: "সবসময় পাশে থাকা",
+          text: "তোমার সবচেয়ে ভালো দিনেও যেমন থাকব, মন খারাপের রাতেও হাতটা ধরে থাকব।"
         },
         {
           icon: "🌸",
-          title: "More Little Adventures",
-          text: "To make time for spontaneous dates, long walks, and memories only we share."
+          title: "নতুন নতুন স্মৃতি",
+          text: "ছোট ছোট ঘুরতে যাওয়া, একসাথে হাসি আর শুধু আমাদের নিজের কিছু মুহূর্ত তৈরি করব।"
         },
         {
           icon: "🤍",
-          title: "Patience & Care",
-          text: "To choose kindness, understanding, and holding your hand through every storm."
+          title: "ধৈর্য আর যত্ন",
+          text: "রাগ-অভিমানের মাঝেও সবসময় ভালোবাসা আর বোঝাপড়াকেই বেছে নেব।"
         },
         {
           icon: "🌙",
-          title: "Endless Love",
-          text: "To remind you every single day how deeply cherished and loved you are."
+          title: "অফুরন্ত ভালোবাসা",
+          text: "প্রতিটা দিন তোমাকে মনে করিয়ে দেব—তুমি আমার কাছে কতটা দামি, Mona।"
         }
       ],
-      ending: "Forever yours, Mona"
+      ending: "Forever yours, Mona",
+      hugButtonText: "Send a Hug Back 🫂",
+      hugSentText: "Hug received! Love you forever, Nur 🩷💚"
     };
 
     /* =========================================================
@@ -770,9 +890,15 @@
     const promisesSection = document.getElementById("promises-section");
     const promisesGrid = document.getElementById("promises-grid");
     const heartsLayer = document.getElementById("hearts-layer");
+    const musicToggle = document.getElementById("music-toggle");
+    const musicIcon = document.getElementById("music-icon");
+    const musicLabel = document.getElementById("music-label");
+    const hugBtn = document.getElementById("hug-btn");
+    const hugBtnLabel = document.getElementById("hug-btn-label");
 
     let hasOpenedCard = false;
     let hasRevealedPromises = false;
+    let hasSentHug = false;
     let isGrandCelebration = true;
 
     /* =========================================================
@@ -786,6 +912,7 @@
       surpriseBtnLabel.textContent = CARD_DATA.surpriseButtonText;
       document.getElementById("promises-heading").textContent = CARD_DATA.promisesTitle;
       document.getElementById("card-ending").textContent = CARD_DATA.ending;
+      hugBtnLabel.textContent = CARD_DATA.hugButtonText;
 
       promisesGrid.innerHTML = "";
       CARD_DATA.promises.forEach((item) => {
@@ -1080,6 +1207,97 @@
               setTimeout(() => spawnRocket(true), 480);
             }
           }
+        },
+        burstHeartAt(x, y) {
+          const count = 42;
+          const scale = 0.21;
+          for (let i = 0; i < count; i++) {
+            const t = (Math.PI * 2 * i) / count;
+            const hx = 16 * Math.pow(Math.sin(t), 3);
+            const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            particles.push({
+              x,
+              y,
+              vx: hx * scale,
+              vy: hy * scale,
+              alpha: 1,
+              decay: 0.013 + Math.random() * 0.005,
+              size: 2.2,
+              color: i % 2 === 0 ? "#f48fb1" : "#f4d08a"
+            });
+          }
+        }
+      };
+    })();
+
+    /* =========================================================
+       DREAMY MUSIC-BOX MELODY (WEB AUDIO API)
+       ========================================================= */
+    const musicBox = (() => {
+      let ctx = null;
+      let isPlaying = false;
+      let timerId = null;
+      let stepIndex = 0;
+
+      // Gentle romantic arpeggio notes (Hz): C5-E5-G5-B5, A4-C5-E5-G5, F4-A4-C5-E5, G4-B4-D5-F#5
+      const notes = [
+        523.25, 659.25, 783.99, 987.77, 783.99, 659.25,
+        440.0, 523.25, 659.25, 783.99, 659.25, 523.25,
+        349.23, 440.0, 523.25, 659.25, 523.25, 440.0,
+        392.0, 493.88, 587.33, 739.99, 587.33, 493.88
+      ];
+
+      function playNote(freq) {
+        if (!ctx || !isPlaying) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.055, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 1.5);
+      }
+
+      function scheduleNext() {
+        if (!isPlaying) return;
+        playNote(notes[stepIndex % notes.length]);
+        stepIndex += 1;
+        timerId = setTimeout(scheduleNext, 460);
+      }
+
+      return {
+        start() {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!ctx) ctx = new AudioCtx();
+          if (ctx.state === "suspended") ctx.resume();
+          if (isPlaying) return;
+          isPlaying = true;
+          scheduleNext();
+          musicToggle.classList.add("is-visible");
+        },
+        toggle() {
+          if (!ctx) return;
+          isPlaying = !isPlaying;
+          if (isPlaying) {
+            if (ctx.state === "suspended") ctx.resume();
+            scheduleNext();
+            musicIcon.textContent = "🎵";
+            musicLabel.textContent = "Music On";
+          } else {
+            clearTimeout(timerId);
+            musicIcon.textContent = "🔇";
+            musicLabel.textContent = "Muted";
+          }
         }
       };
     })();
@@ -1112,9 +1330,9 @@
     /* =========================================================
        FLOATING HEARTS
        ========================================================= */
-    function spawnFloatingHearts(count = 20) {
+    function spawnFloatingHearts(count = 20, customSymbols = null) {
       const colors = ["#f48fb1", "#ffbad2", "#f4d08a", "#e86a92"];
-      const symbols = ["♥", "❤", "❥"];
+      const symbols = customSymbols || ["♥", "❤", "❥"];
 
       for (let i = 0; i < count; i++) {
         const heart = document.createElement("span");
@@ -1133,6 +1351,31 @@
         });
 
         heartsLayer.appendChild(heart);
+      }
+    }
+
+    function spawnRosePetals(count = 16) {
+      const petalColors = [
+        "linear-gradient(135deg, #f9b4c9, #d95d87)",
+        "linear-gradient(135deg, #ffcadc, #e66a93)",
+        "linear-gradient(135deg, #fce1ad, #e5b769)"
+      ];
+
+      for (let i = 0; i < count; i++) {
+        const petal = document.createElement("span");
+        petal.className = "rose-petal";
+        petal.style.left = `${4 + Math.random() * 92}%`;
+        petal.style.background = petalColors[i % petalColors.length];
+        petal.style.animationDuration = `${4.5 + Math.random() * 3.5}s`;
+        petal.style.animationDelay = `${Math.random() * 1.4}s`;
+        petal.style.setProperty("--drift", `${(Math.random() - 0.5) * 140}px`);
+        petal.style.setProperty("--rot", `${160 + Math.random() * 220}deg`);
+
+        petal.addEventListener("animationend", () => {
+          petal.remove();
+        });
+
+        heartsLayer.appendChild(petal);
       }
     }
 
@@ -1156,8 +1399,9 @@
       if (hasOpenedCard) return;
       hasOpenedCard = true;
 
-      // Start celebratory fireworks + confetti immediately on open
+      // Start celebratory fireworks, music-box tune & confetti immediately on open
       fireworks.start(true);
+      musicBox.start();
       setTimeout(launchGoldRoseConfetti, 380);
 
       if (typeof gsap !== "undefined") {
@@ -1233,7 +1477,8 @@
     });
 
     surpriseBtn.addEventListener("click", () => {
-      spawnFloatingHearts(24);
+      spawnFloatingHearts(22);
+      spawnRosePetals(16);
       launchGoldRoseConfetti();
 
       if (hasRevealedPromises) return;
@@ -1273,6 +1518,31 @@
           }, 120 + idx * 140);
         });
       }
+    });
+
+    musicToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      musicBox.toggle();
+    });
+
+    hugBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      spawnFloatingHearts(28, ["🫂", "🩷", "💚", "♥"]);
+      spawnRosePetals(12);
+      launchGoldRoseConfetti();
+
+      if (!hasSentHug) {
+        hasSentHug = true;
+        hugBtn.classList.add("is-sent");
+        hugBtnLabel.textContent = CARD_DATA.hugSentText;
+      }
+    });
+
+    // Tap anywhere on the night sky after opening to launch a heart firework
+    document.addEventListener("click", (e) => {
+      if (!hasOpenedCard) return;
+      if (e.target.closest("button, a, .main-card")) return;
+      fireworks.burstHeartAt(e.clientX, e.clientY);
     });
 
     /* =========================================================
