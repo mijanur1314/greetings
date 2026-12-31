@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Happy New Year 2027, Nur</title>
+
+  <!-- Google Fonts: Graceful Script + Clean Body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+Bengali:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --navy-deep: #060a17;
+      --navy-mid: #0c142c;
+      --navy-light: #162246;
+      --gold: #f4d08a;
+      --gold-soft: rgba(244, 208, 138, 0.25);
+      --rose: #f48fb1;
+      --rose-deep: #d95d87;
+      --rose-soft: rgba(244, 143, 177, 0.22);
+      --text-main: #f7f1eb;
+      --text-muted: rgba(247, 241, 235, 0.72);
+      --font-script: "Great Vibes", cursive;
+      --font-body: "Plus Jakarta Sans", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: var(--font-body);
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(244, 143, 177, 0.1) 0%, transparent 45%),
+        radial-gradient(circle at 80% 25%, rgba(244, 208, 138, 0.08) 0%, transparent 45%),
+        linear-gradient(170deg, var(--navy-deep) 0%, var(--navy-mid) 52%, var(--navy-light) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+      position: relative;
+    }
+
+    /* Soft Moon & Ambient Glows */
+    .moon {
+      position: fixed;
+      top: max(22px, env(safe-area-inset-top));
+      right: 22px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff6df 0%, #f4d08a 75%, #d6a452 100%);
+      box-shadow:
+        0 0 28px rgba(244, 208, 138, 0.35),
+        0 0 70px rgba(244, 208, 138, 0.16);
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .moon::after {
+      content: "";
+      position: absolute;
+      top: -6px;
+      right: -8px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #080d1e;
+    }
+
+    /* Fullscreen Canvases & Floating Hearts Layer */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #stars-canvas {
+      z-index: 0;
+    }
+
+    #fireworks-canvas {
+      z-index: 2;
+    }
+
+    #hearts-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    /* =========================================
+       1. PHYSICAL 3D FOLDED GREETING CARD
+       ========================================= */
+    .card-stage {
+      position: relative;
+      z-index: 10;
+      margin: auto 0;
+      width: 100%;
+      max-width: 520px;
+      perspective: 1800px;
+    }
+
+    .greeting-card {
+      position: relative;
+      width: 100%;
+      transform-style: preserve-3d;
+    }
+
+    /* Closed Cover (3D centered card flip) */
+    .card-cover {
+      position: relative;
+      width: 100%;
+      min-height: 430px;
+      transform-origin: center center;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+      transition:
+        transform 0.9s cubic-bezier(0.25, 0.8, 0.25, 1),
+        opacity 0.45s ease 0.35s;
+      cursor: pointer;
+      z-index: 5;
+      border: none;
+      background: none;
+      padding: 0;
+      font-family: inherit;
+      color: inherit;
+      text-align: center;
+      display: block;
+      touch-action: manipulation;
+      outline: none;
+      animation: cardFloat 3.8s ease-in-out infinite;
+    }
+
+    .card-cover:focus-visible .cover-front {
+      box-shadow: 0 0 0 3px var(--gold), 0 26px 65px rgba(0, 0, 0, 0.65);
+    }
+
+    .greeting-card.is-open .card-cover {
+      animation: none;
+      transform: rotateY(90deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .greeting-card.is-settled .card-cover {
+      display: none;
+    }
+
+    .cover-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Front of Card */
+    .cover-front {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(244, 143, 177, 0.16) 0%, transparent 60%),
+        linear-gradient(155deg, #16234a 0%, #0b132b 60%, #070c1e 100%);
+      border: 1px solid rgba(244, 208, 138, 0.42);
+      box-shadow:
+        0 26px 65px rgba(0, 0, 0, 0.65),
+        0 0 42px rgba(244, 143, 177, 0.18),
+        0 0 24px rgba(244, 208, 138, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 28px;
+      overflow: hidden;
+    }
+
+    /* Ornate inner gold border frame */
+    .cover-front::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(244, 208, 138, 0.36);
+      border-radius: 16px;
+      pointer-events: none;
+    }
+
+    .cover-front::after {
+      content: "";
+      position: absolute;
+      inset: 20px;
+      border: 1px dashed rgba(244, 143, 177, 0.24);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    /* Back of Front Cover */
+    .cover-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(155deg, #141f42 0%, #0c142c 100%);
+      border: 1px solid rgba(244, 208, 138, 0.28);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(244, 208, 138, 0.35);
+      font-family: var(--font-script);
+      font-size: 2rem;
+    }
+
+    .cover-year {
+      font-size: 0.78rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 14px;
+    }
+
+    .cover-for-text {
+      font-family: var(--font-script);
+      font-size: clamp(2.35rem, 8.5vw, 3.1rem);
+      color: var(--gold);
+      text-shadow: 0 2px 16px rgba(244, 208, 138, 0.35);
+      line-height: 1.18;
+      margin-bottom: 22px;
+    }
+
+    /* Wax Seal on Cover */
+    .wax-seal {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #f9b4c9 0%, #e06b92 52%, #9e355a 100%);
+      border: 2px solid rgba(244, 208, 138, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff6f8;
+      font-size: 1.2rem;
+      animation: sealGlow 2.4s ease-in-out infinite;
+      margin-bottom: 26px;
+    }
+
+    .tap-hint {
+      font-size: 0.82rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--rose);
+      opacity: 0.9;
+      animation: gentlePulse 2.2s ease-in-out infinite;
+    }
+
+    /* =========================================
+       2. INSIDE PAGE (MAIN GREETING CARD)
+       ========================================= */
+    .main-card {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      background:
+        linear-gradient(165deg, rgba(16, 26, 56, 0.88) 0%, rgba(9, 15, 36, 0.95) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(244, 208, 138, 0.34);
+      border-radius: 24px;
+      padding: 28px 20px 26px;
+      box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.62),
+        0 0 50px rgba(244, 143, 177, 0.15),
+        0 0 30px rgba(244, 208, 138, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease 0.2s;
+      overflow: hidden;
+    }
+
+    .main-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(244, 208, 138, 0.45), rgba(244, 143, 177, 0.35), transparent 60%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .greeting-card.is-open .main-card {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .greeting-card.is-settled .main-card {
+      position: relative;
+      inset: auto;
+      border-radius: 24px;
+    }
+
+    /* Subtle corner sparkle accents */
+    .card-ornament {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(244, 208, 138, 0.14), rgba(244, 143, 177, 0.14));
+      border: 1px solid rgba(244, 208, 138, 0.3);
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      color: var(--gold);
+      margin-bottom: 14px;
+      user-select: none;
+    }
+
+    /* Main Heading */
+    .card-heading {
+      font-family: var(--font-script);
+      font-size: clamp(2.2rem, 8.4vw, 3.2rem);
+      font-weight: 400;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #fff1cf 0%, #f4d08a 42%, #f8b2ca 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 14px rgba(244, 208, 138, 0.22));
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 auto 18px;
+      width: 68%;
+      max-width: 240px;
+    }
+
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(244, 208, 138, 0.45), transparent);
+    }
+
+    .divider-heart {
+      color: var(--rose);
+      font-size: 0.8rem;
+    }
+
+    /* Typewriter Message */
+    .message-box {
+      min-height: 112px;
+      margin-bottom: 22px;
+      padding: 0 4px;
+    }
+
+    .typewriter-text {
+      font-size: 0.96rem;
+      line-height: 1.85;
+      font-weight: 300;
+      color: var(--text-main);
+      letter-spacing: 0.01em;
+      white-space: pre-line;
+    }
+
+    .typewriter-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      background-color: var(--rose);
+      margin-left: 3px;
+      vertical-align: -0.14em;
+      animation: blinkCursor 0.85s steps(2, start) infinite;
+    }
+
+    .typewriter-cursor.is-done {
+      opacity: 0;
+      animation: none;
+    }
+
+    /* Surprise Button */
+    .surprise-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 208, 138, 0.6);
+      background: linear-gradient(135deg, rgba(244, 143, 177, 0.28) 0%, rgba(244, 208, 138, 0.22) 100%);
+      color: #fff8f4;
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 8px 26px rgba(217, 93, 135, 0.28), 0 0 18px rgba(244, 208, 138, 0.14);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, opacity 0.4s ease;
+    }
+
+    .surprise-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 70%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transform: skewX(-20deg);
+      animation: shimmerSweep 3.4s ease-in-out infinite;
+    }
+
+    .surprise-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(217, 93, 135, 0.34);
+      background: linear-gradient(135deg, rgba(244, 143, 177, 0.34) 0%, rgba(244, 208, 138, 0.28) 100%);
+    }
+
+    .surprise-btn:active {
+      transform: scale(0.97);
+    }
+
+    .surprise-btn.is-opened {
+      border-color: rgba(244, 143, 177, 0.4);
+      background: rgba(244, 143, 177, 0.12);
+      font-size: 0.84rem;
+      padding: 10px 20px;
+    }
+
+    /* 4 Promise Cards */
+    .promises-section {
+      margin-top: 22px;
+      display: none;
+      text-align: left;
+    }
+
+    .promises-section.is-visible {
+      display: block;
+    }
+
+    .promises-heading {
+      text-align: center;
+      font-family: var(--font-script);
+      font-size: 1.75rem;
+      color: var(--rose);
+      margin-bottom: 14px;
+      font-weight: 400;
+    }
+
+    .promises-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .promise-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+      border: 1px solid rgba(244, 143, 177, 0.24);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+    }
+
+    .promise-card.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .promise-card:hover {
+      border-color: rgba(244, 208, 138, 0.45);
+    }
+
+    .promise-icon {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(244, 143, 177, 0.14);
+      border: 1px solid rgba(244, 208, 138, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .promise-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .promise-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 3px;
+    }
+
+    .promise-text {
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      font-weight: 300;
+    }
+
+    /* Ending Signature */
+    .card-ending {
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(244, 208, 138, 0.16);
+      font-family: var(--font-script);
+      font-size: clamp(1.7rem, 6vw, 2.15rem);
+      color: var(--gold);
+      text-shadow: 0 2px 14px rgba(244, 208, 138, 0.22);
+      line-height: 1.25;
+    }
+
+    /* Floating Hearts */
+    .floating-heart {
+      position: absolute;
+      bottom: -40px;
+      user-select: none;
+      pointer-events: none;
+      animation: floatUp linear forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.7) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.9;
+      }
+      75% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(-108dvh) translateX(var(--drift, 24px)) scale(1.25) rotate(var(--rot, 16deg));
+        opacity: 0;
+      }
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% {
+        opacity: 0.72;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.03);
+      }
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% {
+        opacity: 1;
+      }
+      50%, 100% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes cardFloat {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    @keyframes sealGlow {
+      0%, 100% {
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 16px rgba(244, 143, 177, 0.45);
+      }
+      50% {
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5), 0 0 28px rgba(244, 208, 138, 0.65);
+      }
+    }
+
+    @keyframes shimmerSweep {
+      0%, 55% {
+        left: -120%;
+      }
+      100% {
+        left: 160%;
+      }
+    }
+
+    /* Wider screens (tablets & desktops) */
+    @media (min-width: 520px) {
+      .main-card {
+        padding: 36px 34px 32px;
+      }
+
+      .promises-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+
+      .promise-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tap-hint,
+      .typewriter-cursor {
+        animation: none;
+      }
+
+      .card-cover,
+      .main-card,
+      .promise-card {
+        transition-duration: 0.15s;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Crescent Moon -->
+  <div class="moon" aria-hidden="true"></div>
+
+  <!-- Night Sky Stars Canvas -->
+  <canvas id="stars-canvas" class="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Fireworks Canvas -->
+  <canvas id="fireworks-canvas" class="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Hearts Container -->
+  <div id="hearts-layer" aria-hidden="true"></div>
+
+  <!-- Physical 3D Folded Greeting Card -->
+  <div class="card-stage">
+    <div id="greeting-card" class="greeting-card">
+      <!-- 1. Folded Front Cover -->
+      <button id="open-card-btn" class="card-cover" type="button" aria-label="Tap to open greeting card for Nur">
+        <div class="cover-face cover-front">
+          <div class="cover-year">&#10022; &nbsp; New Year 2027 &nbsp; &#10022;</div>
+          <div id="cover-recipient-text" class="cover-for-text">For Nur</div>
+          <div class="wax-seal" aria-hidden="true">&#10084;</div>
+          <span id="cover-hint-text" class="tap-hint">Tap to open</span>
+        </div>
+        <div class="cover-face cover-back" aria-hidden="true">2027 &#10084;</div>
+      </button>
+
+      <!-- 2. Inside Page (Main Greeting Card) -->
+      <main id="main-card" class="main-card" aria-live="polite">
+        <div class="card-ornament" aria-hidden="true">&#10022; &nbsp; 2027 &nbsp; &#10022;</div>
+
+        <h1 id="card-heading" class="card-heading"></h1>
+
+        <div class="divider" aria-hidden="true">
+          <span class="divider-line"></span>
+          <span class="divider-heart">&#10084;</span>
+          <span class="divider-line"></span>
+        </div>
+
+        <div class="message-box">
+          <p class="typewriter-text">
+            <span id="typewriter-output"></span><span id="typewriter-cursor" class="typewriter-cursor" aria-hidden="true"></span>
+          </p>
+        </div>
+
+        <button id="surprise-btn" class="surprise-btn" type="button">
+          <span aria-hidden="true">&#10024;</span>
+          <span id="surprise-btn-label">Click for a surprise</span>
+        </button>
+
+        <section id="promises-section" class="promises-section" aria-label="4 Promises for 2027">
+          <h2 id="promises-heading" class="promises-heading"></h2>
+          <div id="promises-grid" class="promises-grid"></div>
+        </section>
+
+        <footer id="card-ending" class="card-ending"></footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- GSAP 3 & canvas-confetti for ultra-smooth 3D card transitions & celebrations -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <script>
+    /**
+     * =========================================================
+     *  EDIT NAMES, MESSAGES & PROMISES HERE
+     * =========================================================
+     */
+    const CARD_DATA = {
+      recipientFullName: "Nur",
+      envelopeGreeting: "For Nur",
+      envelopeHint: "Tap to open",
+      mainHeading: "Happy New Year 2027, Nur!",
+      message:
+        "নতুন বছরের প্রতিটা দিন অনেক অনেক ভালো কাটুক গো তোমার, সোনা। আরও অনেক ভালো থাকো, খুশি থাকো, আনন্দে থাকো, আরও মজা করো। নতুন বছরে যেন তোমার সব ইচ্ছা পূরণ হয়—আল্লাহ তোমাকে সেইসব দিক যা তুমি চাও তাঁর কাছে।\n\nআমিও যতটা পারি তোমাকে ভালো রাখার চেষ্টা করব গো। পুরোনো বছরে অনেক ভুল করেছি জানি গো, তার জন্য মন থেকে ক্ষমা চাইছি। কিন্তু নতুন বছরে সব খারাপ ভুলে গিয়ে, চলো নতুন করে সব শুরু করি। আগের বছর যতই কঠিন হোক, সবচেয়ে সুন্দর ব্যাপার হলো—আমি তোমার কাছে থাকতে পেরেছি।\n\nএই নতুন বছরে তোমার হাত ধরে আরও অনেক নতুন সুন্দর স্মৃতি তৈরি করব, আর যতভাবে পারা যায় তার চেয়েও বেশি ভালোবাসবো তোমায়। হাজারটা বছর বদলালেও, আমার প্রতিটা বছরের সবচেয়ে সুন্দর ধ্রুবতারা তুমিই—\n\nYou are my only constant every year.\nI Love You So So Much, Mona 🩷💚🫂😙🫠",
+      surpriseButtonText: "Click for a surprise",
+      surpriseOpenedText: "Send more hearts ♥",
+      promisesTitle: "My 4 Promises for 2027",
+      promises: [
+        {
+          icon: "✨",
+          title: "Always Listen",
+          text: "To be your safest place, on both your brightest days and quietest nights."
+        },
+        {
+          icon: "🌸",
+          title: "More Little Adventures",
+          text: "To make time for spontaneous dates, long walks, and memories only we share."
+        },
+        {
+          icon: "🤍",
+          title: "Patience & Care",
+          text: "To choose kindness, understanding, and holding your hand through every storm."
+        },
+        {
+          icon: "🌙",
+          title: "Endless Love",
+          text: "To remind you every single day how deeply cherished and loved you are."
+        }
+      ],
+      ending: "Forever yours, Mona"
+    };
+
+    /* =========================================================
+       DOM REFERENCES & STATE
+       ========================================================= */
+    const greetingCard = document.getElementById("greeting-card");
+    const openCardBtn = document.getElementById("open-card-btn");
+    const typewriterOutput = document.getElementById("typewriter-output");
+    const typewriterCursor = document.getElementById("typewriter-cursor");
+    const surpriseBtn = document.getElementById("surprise-btn");
+    const surpriseBtnLabel = document.getElementById("surprise-btn-label");
+    const promisesSection = document.getElementById("promises-section");
+    const promisesGrid = document.getElementById("promises-grid");
+    const heartsLayer = document.getElementById("hearts-layer");
+
+    let hasOpenedCard = false;
+    let hasRevealedPromises = false;
+    let isGrandCelebration = true;
+
+    /* =========================================================
+       POPULATE TEXT FROM CARD_DATA
+       ========================================================= */
+    function hydrateContent() {
+      document.title = CARD_DATA.mainHeading;
+      document.getElementById("cover-recipient-text").textContent = CARD_DATA.envelopeGreeting;
+      document.getElementById("cover-hint-text").textContent = CARD_DATA.envelopeHint;
+      document.getElementById("card-heading").textContent = CARD_DATA.mainHeading;
+      surpriseBtnLabel.textContent = CARD_DATA.surpriseButtonText;
+      document.getElementById("promises-heading").textContent = CARD_DATA.promisesTitle;
+      document.getElementById("card-ending").textContent = CARD_DATA.ending;
+
+      promisesGrid.innerHTML = "";
+      CARD_DATA.promises.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "promise-card";
+        card.innerHTML = `
+          <div class="promise-icon" aria-hidden="true">${escapeHtml(item.icon)}</div>
+          <div class="promise-body">
+            <h3 class="promise-title">${escapeHtml(item.title)}</h3>
+            <p class="promise-text">${escapeHtml(item.text)}</p>
+          </div>
+        `;
+        promisesGrid.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /* =========================================================
+       STARRY NIGHT SKY + SHOOTING STARS (CANVAS)
+       ========================================================= */
+    function initStarrySky() {
+      const canvas = document.getElementById("stars-canvas");
+      const ctx = canvas.getContext("2d");
+      let width = 0;
+      let height = 0;
+      let stars = [];
+      let shootingStars = [];
+      let lastShoot = 0;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const starCount = Math.min(145, Math.max(60, Math.floor((width * height) / 7000)));
+        stars = Array.from({ length: starCount }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 1.45 + 0.35,
+          baseAlpha: Math.random() * 0.55 + 0.25,
+          speed: Math.random() * 0.02 + 0.008,
+          phase: Math.random() * Math.PI * 2,
+          tint: Math.random() > 0.8 ? "244, 208, 138" : Math.random() > 0.86 ? "244, 143, 177" : "255, 248, 240"
+        }));
+      }
+
+      function spawnShootingStar() {
+        shootingStars.push({
+          x: width * (0.1 + Math.random() * 0.7),
+          y: height * (0.05 + Math.random() * 0.3),
+          vx: 5 + Math.random() * 3,
+          vy: 2.2 + Math.random() * 1.8,
+          len: 55 + Math.random() * 45,
+          alpha: 1
+        });
+      }
+
+      function render(timestamp) {
+        ctx.clearRect(0, 0, width, height);
+        for (const s of stars) {
+          s.phase += s.speed;
+          const alpha = s.baseAlpha + Math.sin(s.phase) * 0.28;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${s.tint}, ${Math.max(0.08, Math.min(1, alpha))})`;
+          ctx.fill();
+        }
+
+        if (timestamp - lastShoot > 4500 + Math.random() * 3500) {
+          spawnShootingStar();
+          lastShoot = timestamp;
+        }
+
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const st = shootingStars[i];
+          const grad = ctx.createLinearGradient(st.x, st.y, st.x - st.len, st.y - st.len * 0.45);
+          grad.addColorStop(0, `rgba(255, 244, 220, ${st.alpha})`);
+          grad.addColorStop(1, "rgba(255, 244, 220, 0)");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(st.x, st.y);
+          ctx.lineTo(st.x - st.len, st.y - st.len * 0.45);
+          ctx.stroke();
+
+          st.x += st.vx;
+          st.y += st.vy;
+          st.alpha -= 0.022;
+          if (st.alpha <= 0) {
+            shootingStars.splice(i, 1);
+          }
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+      requestAnimationFrame(render);
+    }
+
+    /* =========================================================
+       FIREWORKS CELEBRATION (CANVAS)
+       ========================================================= */
+    const fireworks = (() => {
+      const canvas = document.getElementById("fireworks-canvas");
+      const ctx = canvas.getContext("2d");
+      let width = 0;
+      let height = 0;
+      let running = false;
+      let rockets = [];
+      let particles = [];
+      let lastLaunch = 0;
+
+      const palette = [
+        "#f4d08a", // soft gold
+        "#ffe7b3", // champagne gold
+        "#f48fb1", // rose pink
+        "#ffbad2", // blush pink
+        "#fff5ee", // warm pearl
+        "#e69db8"  // dusty rose
+      ];
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function spawnRocket(isBig = false) {
+        const startX = width * (0.15 + Math.random() * 0.7);
+        const targetY = height * (0.12 + Math.random() * 0.34);
+        const color = palette[Math.floor(Math.random() * palette.length)];
+        rockets.push({
+          x: startX,
+          y: height + 10,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: -(Math.sqrt(2 * 0.14 * (height - targetY)) + Math.random() * 1.2),
+          targetY,
+          color,
+          isBig
+        });
+      }
+
+      function explode(x, y, baseColor, isBig) {
+        const isHeart = Math.random() < 0.32;
+        const secondaryColor = palette[Math.floor(Math.random() * palette.length)];
+
+        if (isHeart) {
+          const count = 46;
+          const scale = isBig ? 0.24 : 0.18;
+          for (let i = 0; i < count; i++) {
+            const t = (Math.PI * 2 * i) / count;
+            const hx = 16 * Math.pow(Math.sin(t), 3);
+            const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            particles.push({
+              x,
+              y,
+              vx: hx * scale,
+              vy: hy * scale,
+              alpha: 1,
+              decay: 0.012 + Math.random() * 0.005,
+              size: 2.1,
+              color: i % 2 === 0 ? "#f48fb1" : "#f4d08a"
+            });
+          }
+          return;
+        }
+
+        const count = isBig ? 68 : 38;
+        const speedScale = isBig ? 5.2 : 3.4;
+
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+          const speed = (0.35 + Math.random() * 0.85) * speedScale;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: isBig ? 0.011 + Math.random() * 0.008 : 0.015 + Math.random() * 0.01,
+            size: isBig ? Math.random() * 2.4 + 1.2 : Math.random() * 1.9 + 0.9,
+            color: i % 3 === 0 ? secondaryColor : baseColor
+          });
+        }
+      }
+
+      function loop(timestamp) {
+        if (!running) return;
+
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+        ctx.fillRect(0, 0, width, height);
+        ctx.globalCompositeOperation = "lighter";
+
+        const interval = isGrandCelebration ? 480 : 1250;
+        if (timestamp - lastLaunch > interval) {
+          spawnRocket(isGrandCelebration && Math.random() > 0.25);
+          if (isGrandCelebration && Math.random() > 0.45) {
+            spawnRocket(true);
+          }
+          lastLaunch = timestamp;
+        }
+
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.x += r.vx;
+          r.y += r.vy;
+          r.vy += 0.14;
+
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = r.color;
+          ctx.fill();
+
+          if (r.vy >= 0 || r.y <= r.targetY) {
+            explode(r.x, r.y, r.color, r.isBig);
+            rockets.splice(i, 1);
+          }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vx *= 0.982;
+          p.vy *= 0.982;
+          p.vy += 0.045;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = hexToRgba(p.color, p.alpha);
+          ctx.fill();
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace("#", "");
+        const num = parseInt(clean, 16);
+        const r = (num >> 16) & 255;
+        const g = (num >> 8) & 255;
+        const b = num & 255;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+
+      return {
+        start(grand = false) {
+          isGrandCelebration = grand;
+          if (!running) {
+            running = true;
+            requestAnimationFrame(loop);
+          }
+          // Immediate opening burst
+          spawnRocket(grand);
+          if (grand) {
+            setTimeout(() => spawnRocket(true), 220);
+            setTimeout(() => spawnRocket(true), 450);
+          }
+        },
+        upgradeToGrand() {
+          if (!isGrandCelebration) {
+            isGrandCelebration = true;
+            if (running) {
+              spawnRocket(true);
+              setTimeout(() => spawnRocket(true), 240);
+              setTimeout(() => spawnRocket(true), 480);
+            }
+          }
+        }
+      };
+    })();
+
+    /* =========================================================
+       TYPEWRITER EFFECT
+       ========================================================= */
+    function startTypewriter(text, speedMs = 18) {
+      let index = 0;
+      typewriterOutput.textContent = "";
+      typewriterCursor.classList.remove("is-done");
+
+      function step() {
+        if (index < text.length) {
+          typewriterOutput.textContent += text.charAt(index);
+          index += 1;
+          const char = text.charAt(index - 1);
+          const extraPause = char === "." || char === "," || char === "।" || char === "\n" ? 85 : 0;
+          setTimeout(step, speedMs + extraPause);
+        } else {
+          setTimeout(() => {
+            typewriterCursor.classList.add("is-done");
+          }, 900);
+        }
+      }
+
+      step();
+    }
+
+    /* =========================================================
+       FLOATING HEARTS
+       ========================================================= */
+    function spawnFloatingHearts(count = 20) {
+      const colors = ["#f48fb1", "#ffbad2", "#f4d08a", "#e86a92"];
+      const symbols = ["♥", "❤", "❥"];
+
+      for (let i = 0; i < count; i++) {
+        const heart = document.createElement("span");
+        heart.className = "floating-heart";
+        heart.textContent = symbols[i % symbols.length];
+        heart.style.left = `${6 + Math.random() * 88}%`;
+        heart.style.fontSize = `${14 + Math.random() * 16}px`;
+        heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+        heart.style.animationDuration = `${3.8 + Math.random() * 2.8}s`;
+        heart.style.animationDelay = `${Math.random() * 1.1}s`;
+        heart.style.setProperty("--drift", `${(Math.random() - 0.5) * 90}px`);
+        heart.style.setProperty("--rot", `${(Math.random() - 0.5) * 40}deg`);
+
+        heart.addEventListener("animationend", () => {
+          heart.remove();
+        });
+
+        heartsLayer.appendChild(heart);
+      }
+    }
+
+    /* =========================================================
+       INTERACTION FLOW (GSAP + CONFETTI ENHANCED)
+       ========================================================= */
+    function launchGoldRoseConfetti() {
+      if (typeof confetti !== "function") return;
+      const colors = ["#f4d08a", "#f48fb1", "#ffe7b3", "#ffbad2", "#ffffff"];
+      confetti({
+        particleCount: 55,
+        spread: 72,
+        origin: { y: 0.58 },
+        colors,
+        ticks: 180,
+        scalar: 0.9
+      });
+    }
+
+    openCardBtn.addEventListener("click", () => {
+      if (hasOpenedCard) return;
+      hasOpenedCard = true;
+
+      // Start celebratory fireworks + confetti immediately on open
+      fireworks.start(true);
+      setTimeout(launchGoldRoseConfetti, 380);
+
+      if (typeof gsap !== "undefined") {
+        const mainCardEl = document.getElementById("main-card");
+        openCardBtn.style.animation = "none";
+        openCardBtn.style.pointerEvents = "none";
+
+        // Prepare inside card face at -90deg for seamless 3D card flip
+        gsap.set(mainCardEl, {
+          rotationY: -90,
+          opacity: 0,
+          scale: 1.03,
+          transformOrigin: "center center",
+          force3D: true
+        });
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            greetingCard.classList.add("is-open", "is-settled");
+            gsap.set(openCardBtn, { clearProps: "all" });
+            gsap.set(mainCardEl, { clearProps: "transform" });
+          }
+        });
+
+        // Half 1: Front card flips 0 -> 90deg
+        tl.to(openCardBtn, {
+          rotationY: 90,
+          scale: 1.03,
+          duration: 0.52,
+          ease: "power2.in",
+          transformOrigin: "center center",
+          force3D: true
+        })
+          .set(openCardBtn, { opacity: 0 })
+          // Half 2: Inside card flips -90 -> 0deg smoothly
+          .to(mainCardEl, {
+            rotationY: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.68,
+            ease: "power2.out",
+            force3D: true,
+            onStart: () => {
+              mainCardEl.style.pointerEvents = "auto";
+            }
+          })
+          .from(
+            "#main-card .card-ornament, #card-heading, #main-card .divider, #main-card .message-box, #surprise-btn, #card-ending",
+            {
+              y: 12,
+              opacity: 0,
+              duration: 0.55,
+              stagger: 0.07,
+              ease: "power2.out",
+              clearProps: "transform,opacity"
+            },
+            "-=0.35"
+          );
+
+        setTimeout(() => {
+          startTypewriter(CARD_DATA.message);
+        }, 780);
+      } else {
+        // Fallback CSS transition if offline
+        greetingCard.classList.add("is-open");
+        setTimeout(() => {
+          startTypewriter(CARD_DATA.message);
+        }, 650);
+        setTimeout(() => {
+          greetingCard.classList.add("is-settled");
+        }, 1200);
+      }
+    });
+
+    surpriseBtn.addEventListener("click", () => {
+      spawnFloatingHearts(24);
+      launchGoldRoseConfetti();
+
+      if (hasRevealedPromises) return;
+      hasRevealedPromises = true;
+
+      surpriseBtn.classList.add("is-opened");
+      surpriseBtnLabel.textContent = CARD_DATA.surpriseOpenedText;
+
+      promisesSection.classList.add("is-visible");
+      const cards = promisesGrid.querySelectorAll(".promise-card");
+
+      if (typeof gsap !== "undefined") {
+        gsap.fromTo(
+          "#promises-heading",
+          { y: 12, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" }
+        );
+        gsap.fromTo(
+          cards,
+          { y: 20, opacity: 0, scale: 0.94 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.6,
+            stagger: 0.12,
+            ease: "back.out(1.4)",
+            onComplete: () => {
+              cards.forEach((c) => c.classList.add("is-shown"));
+            }
+          }
+        );
+      } else {
+        cards.forEach((card, idx) => {
+          setTimeout(() => {
+            card.classList.add("is-shown");
+          }, 120 + idx * 140);
+        });
+      }
+    });
+
+    /* =========================================================
+       BOOT
+       ========================================================= */
+    hydrateContent();
+    initStarrySky();
+  </script>
+</body>
+</html>
