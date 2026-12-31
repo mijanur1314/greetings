@@ -729,6 +729,39 @@
       }
     }
 
+    /* Close Card Button */
+    .card-actions-bottom {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hug-btn {
+      margin-top: 0;
+    }
+
+    .close-card-btn {
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 7px 16px;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .close-card-btn:hover {
+      color: var(--text-main);
+      border-color: rgba(244, 208, 138, 0.4);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
     /* Wider screens (tablets & desktops) */
     @media (min-width: 520px) {
       .main-card {
@@ -824,9 +857,14 @@
 
         <footer id="card-ending" class="card-ending"></footer>
 
-        <button id="hug-btn" class="hug-btn" type="button">
-          <span id="hug-btn-label">Send a Hug Back 🫂</span>
-        </button>
+        <div class="card-actions-bottom">
+          <button id="hug-btn" class="hug-btn" type="button">
+            <span id="hug-btn-label">Send a Hug Back 🫂</span>
+          </button>
+          <button id="close-card-btn" class="close-card-btn" type="button">
+            Close Card &#10005;
+          </button>
+        </div>
       </main>
     </div>
   </div>
@@ -1198,6 +1236,12 @@
             setTimeout(() => spawnRocket(true), 450);
           }
         },
+        stop() {
+          running = false;
+          rockets = [];
+          particles = [];
+          ctx.clearRect(0, 0, width, height);
+        },
         upgradeToGrand() {
           if (!isGrandCelebration) {
             isGrandCelebration = true;
@@ -1298,6 +1342,13 @@
             musicIcon.textContent = "🔇";
             musicLabel.textContent = "Muted";
           }
+        },
+        stop() {
+          isPlaying = false;
+          clearTimeout(timerId);
+          musicIcon.textContent = "🎵";
+          musicLabel.textContent = "Music On";
+          musicToggle.classList.remove("is-visible");
         }
       };
     })();
@@ -1305,7 +1356,17 @@
     /* =========================================================
        TYPEWRITER EFFECT
        ========================================================= */
+    let typewriterTimer = null;
+
+    function stopTypewriter() {
+      if (typewriterTimer) {
+        clearTimeout(typewriterTimer);
+        typewriterTimer = null;
+      }
+    }
+
     function startTypewriter(text, speedMs = 18) {
+      stopTypewriter();
       let index = 0;
       typewriterOutput.textContent = "";
       typewriterCursor.classList.remove("is-done");
@@ -1316,9 +1377,9 @@
           index += 1;
           const char = text.charAt(index - 1);
           const extraPause = char === "." || char === "," || char === "।" || char === "\n" ? 85 : 0;
-          setTimeout(step, speedMs + extraPause);
+          typewriterTimer = setTimeout(step, speedMs + extraPause);
         } else {
-          setTimeout(() => {
+          typewriterTimer = setTimeout(() => {
             typewriterCursor.classList.add("is-done");
           }, 900);
         }
@@ -1535,6 +1596,75 @@
         hasSentHug = true;
         hugBtn.classList.add("is-sent");
         hugBtnLabel.textContent = CARD_DATA.hugSentText;
+      }
+    });
+
+    const closeCardBtn = document.getElementById("close-card-btn");
+
+    function resetCardContents() {
+      stopTypewriter();
+      typewriterOutput.textContent = "";
+      typewriterCursor.classList.remove("is-done");
+
+      hasRevealedPromises = false;
+      promisesSection.classList.remove("is-visible");
+      promisesGrid.querySelectorAll(".promise-card").forEach((c) => {
+        c.classList.remove("is-shown");
+      });
+      surpriseBtn.classList.remove("is-opened");
+      surpriseBtnLabel.textContent = CARD_DATA.surpriseButtonText;
+
+      hasSentHug = false;
+      hugBtn.classList.remove("is-sent");
+      hugBtnLabel.textContent = CARD_DATA.hugButtonText;
+    }
+
+    closeCardBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!hasOpenedCard) return;
+
+      musicBox.stop();
+      fireworks.stop();
+      heartsLayer.innerHTML = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      const mainCardEl = document.getElementById("main-card");
+
+      if (typeof gsap !== "undefined") {
+        greetingCard.classList.remove("is-settled");
+        gsap.set(openCardBtn, { rotationY: 90, opacity: 0, scale: 1.03, display: "block", pointerEvents: "none" });
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            greetingCard.classList.remove("is-open");
+            resetCardContents();
+            hasOpenedCard = false;
+            gsap.set(openCardBtn, { clearProps: "all" });
+            gsap.set(mainCardEl, { clearProps: "all" });
+          }
+        });
+
+        tl.to(mainCardEl, {
+          rotationY: -90,
+          opacity: 0,
+          scale: 1.03,
+          duration: 0.48,
+          ease: "power2.in",
+          transformOrigin: "center center",
+          force3D: true
+        })
+          .set(openCardBtn, { opacity: 1 })
+          .to(openCardBtn, {
+            rotationY: 0,
+            scale: 1,
+            duration: 0.62,
+            ease: "power2.out",
+            force3D: true
+          });
+      } else {
+        greetingCard.classList.remove("is-settled", "is-open");
+        resetCardContents();
+        hasOpenedCard = false;
       }
     });
 
